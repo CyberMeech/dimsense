@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { track } from '@vercel/analytics'
 
 const RELEASE_BASE = 'https://github.com/CyberMeech/dimsense/releases/download/v0.2.0/'
 
@@ -53,6 +54,10 @@ const LINUX_PACKAGES = [
 const LINUX_REQUIREMENTS = 'Requires Ubuntu 22.04, Debian 12, Fedora 36, RHEL 9 or newer.'
 const CHECKSUMS_URL = `${RELEASE_BASE}SHA256SUMS.txt`
 
+function trackDownload(platform, format, file) {
+  track('download', { platform, format, file, version: '0.2.0' })
+}
+
 function CodeBlock({ children }) {
   return (
     <pre className="overflow-x-auto rounded-lg border border-border bg-bg px-4 py-3 text-sm text-text-primary font-mono">
@@ -92,6 +97,7 @@ export default function DownloadPage() {
       <div className="mt-8 text-center">
         <a
           href={DOWNLOAD_URL}
+          onClick={() => trackDownload('windows', 'exe', 'DimSense_0.2.0_x64-setup.exe')}
           className="inline-flex items-center justify-center rounded-lg bg-accent px-8 py-4 text-base font-semibold text-white hover:bg-accent/90 transition-colors"
         >
           Download for Windows — v0.2.0
@@ -123,6 +129,7 @@ export default function DownloadPage() {
             <p className="mt-1 text-xs text-text-secondary/70">{pkg.size} · x86_64</p>
             <a
               href={`${RELEASE_BASE}${pkg.file}`}
+              onClick={() => trackDownload('linux', pkg.format, pkg.file)}
               className="mt-4 inline-flex items-center justify-center rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent/90 transition-colors"
             >
               Download {pkg.format}
