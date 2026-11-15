@@ -1,8 +1,8 @@
 [package]
 name = "app"
 version = "0.2.0"
-description = "A Tauri App"
-authors = ["you"]
+description = "Dimensional analysis and anomaly detection for EDR and network security logs"
+authors = ["DimSense"]
 license = ""
 repository = ""
 edition = "2021"
@@ -24,4 +24,7 @@ log = "0.4"
 tauri = { version = "2.11.3", features = [] }
 tauri-plugin-log = "2"
 tauri-plugin-shell = "2.3.5"
+
+# Only used by the Windows job-object sidecar cleanup in src/lib.rs.
+[target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading"] }

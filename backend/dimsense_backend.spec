@@ -24,6 +24,7 @@ hiddenimports = [
     "uvicorn.lifespan.on",
     "fastapi",
     "sqlalchemy",
+    "greenlet",      # required by sqlalchemy.ext.asyncio; not pulled in by static analysis
     "aiosqlite",
     "pandas",
     "numpy",

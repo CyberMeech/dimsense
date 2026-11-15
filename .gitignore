@@ -27,5 +27,8 @@ dist/
 build/
 src-tauri/binaries/
 
+# Linux packages produced by build-linux.ps1 / linux/Dockerfile
+dist-linux/
+
 # Editor
 .vscode/

@@ -3,6 +3,7 @@
   "productName": "DimSense",
   "version": "0.2.0",
   "identifier": "io.dimsense.app",
+  "mainBinaryName": "dimsense",
   "build": {
     "frontendDist": "../frontend/dist",
     "devUrl": "http://localhost:8000",
@@ -27,6 +28,10 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "publisher": "DimSense",
+    "category": "Utility",
+    "shortDescription": "Dimensional analysis and anomaly detection for EDR and network security logs",
+    "longDescription": "DimSense scores every field in an EDR or Security Onion log export, keeps the ones that carry behavioral signal, and flags time windows where several fields shift together. Runs fully offline with a local database.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

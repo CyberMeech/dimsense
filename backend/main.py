@@ -967,9 +967,79 @@ if FRONTEND_DIST.is_dir():
         return FileResponse(FRONTEND_DIST / "index.html")
 
 
+def _exit_when_parent_dies() -> None:
+    """Linux/macOS counterpart of the Windows job object in the Tauri shell.
+
+    When the desktop app that spawned this sidecar goes away for any reason,
+    exit so we never linger as an orphan holding port 8000.
+
+    PyInstaller's one-file layout runs this Python process as a child of its
+    own bootloader (the same executable re-executed), so the desktop shell is
+    our grandparent, not our parent. Watching getppid() alone would miss the
+    shell dying: only the bootloader gets reparented, and our parent stays
+    the bootloader. Instead we anchor on the first ancestor that is a
+    different program and exit when that process is gone, checking its start
+    time so a reused PID is not mistaken for it still being alive.
+
+    On Windows the job object handles this and /proc does not exist, so this
+    is POSIX-only. Without /proc (macOS) it degrades to the getppid() check.
+    """
+    import threading
+
+    def _stat_fields(pid: int) -> list[str] | None:
+        try:
+            with open(f"/proc/{pid}/stat", encoding="utf-8", errors="replace") as fh:
+                data = fh.read()
+            return data.rsplit(")", 1)[1].split()   # fields after the (comm) entry
+        except (OSError, IndexError):
+            return None
+
+    def _parent_of(pid: int) -> int | None:
+        fields = _stat_fields(pid)
+        return int(fields[1]) if fields else None     # ppid
+
+    def _start_time(pid: int) -> str | None:
+        fields = _stat_fields(pid)
+        return fields[19] if fields else None        # starttime (clock ticks since boot)
+
+    def _exe(pid: int) -> str | None:
+        try:
+            return os.readlink(f"/proc/{pid}/exe")
+        except OSError:
+            return None
+
+    anchor = os.getppid()
+    me = _exe(os.getpid())
+    if me is not None:
+        while anchor > 1 and _exe(anchor) == me:
+            nxt = _parent_of(anchor)
+            if nxt is None:
+                break
+            anchor = nxt
+    if anchor <= 1:
+        return  # launched by init/systemd or already orphaned: nothing to track
+
+    anchor_start = _start_time(anchor)
+
+    def _watch() -> None:
+        while True:
+            time.sleep(2)
+            if anchor_start is not None:
+                alive = _start_time(anchor) == anchor_start
+            else:  # no /proc: fall back to parent change
+                alive = os.getppid() == anchor
+            if not alive:
+                os._exit(0)
+
+    threading.Thread(target=_watch, name="parent-watchdog", daemon=True).start()
+
+
 if __name__ == "__main__":
     # Entry point for the frozen (PyInstaller) executable, which has no
     # separate `uvicorn` CLI process to import this module and serve it.
     import uvicorn
+
+    if os.name != "nt":
+        _exit_when_parent_dies()
 
     uvicorn.run(app, host="127.0.0.1", port=8000)

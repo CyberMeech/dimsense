@@ -1,0 +1,25 @@
+# Build context for linux/Dockerfile. Keep the context small and free of
+# host-specific artifacts (Windows node_modules, Windows sidecar, build output).
+.git
+.vscode
+.env
+backend/.env
+backend/uploads
+backend/dimsense.db
+**/__pycache__
+**/*.pyc
+
+# Host build outputs - all regenerated inside the container
+frontend/node_modules
+frontend/dist
+build
+dist
+dist-linux
+src-tauri/target
+src-tauri/binaries
+src-tauri/gen
+
+# Not needed for a build
+data/*.csv
+powerpoint
+*.log
